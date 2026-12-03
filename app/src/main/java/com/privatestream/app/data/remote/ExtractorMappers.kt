@@ -19,7 +19,7 @@ import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.stream.VideoStream
 import kotlin.math.abs
 
-internal val DEFAULT_TARGET_HEIGHTS = listOf(360, 720, 1080)
+internal val DEFAULT_TARGET_HEIGHTS = listOf(360, 720, 1080, 1440, 2160)
 
 private const val THUMBNAIL_HEIGHT = 360
 private const val AVATAR_HEIGHT = 120
@@ -138,13 +138,18 @@ private data class Candidate(val stream: VideoStream, val height: Int, val fps: 
 private val RESOLUTION_REGEX = Regex("""^(\d+)p(\d+)?""")
 
 private fun VideoStream.toCandidate(): Candidate {
-    val match = RESOLUTION_REGEX.find(resolution.orEmpty())
-    val height = match?.groupValues?.get(1)?.toIntOrNull() ?: 0
-    val fps = match?.groupValues?.getOrNull(2)?.toIntOrNull() ?: 30
-    return Candidate(this, height, fps)
+    val match = RESOLUTION_REGEX.find(getResolution().orEmpty())
+    val parsedHeight = match?.groupValues?.get(1)?.toIntOrNull() ?: 0
+    val parsedFps = match?.groupValues?.getOrNull(2)?.toIntOrNull() ?: 30
+    val resolvedHeight = if (parsedHeight > 0) parsedHeight else height.coerceAtLeast(0)
+    val resolvedFps = if (match?.groupValues?.getOrNull(2) != null) parsedFps else fps.takeIf { it > 0 } ?: 30
+    return Candidate(this, resolvedHeight, resolvedFps)
 }
 
-private fun label(height: Int, fps: Int) = if (fps > 30) "${height}p$fps" else "${height}p"
+private fun label(height: Int, fps: Int): String {
+    val res = if (fps > 30) "${height}p$fps" else "${height}p"
+    return if (height >= 2160) "4K ($res)" else res
+}
 
 private fun Candidate.toOption() = VideoStreamOption(
     url = stream.content,
@@ -153,14 +158,26 @@ private fun Candidate.toOption() = VideoStreamOption(
     label = label(height, fps),
     mimeType = stream.format?.mimeType,
     extension = stream.format?.suffix,
-    isVideoOnly = stream.isVideoOnly
+    isVideoOnly = stream.isVideoOnly()
 )
 
+/** Hardware-friendly codec ranking: AVC (up to 1080p) > VP9 (universal 1440p/4K) > AV1. */
+private fun VideoStream.codecRank(): Int {
+    val c = codec.orEmpty().lowercase()
+    return when {
+        c.startsWith("avc") || c.startsWith("h264") -> 3
+        c.startsWith("vp9") || c.startsWith("vp09") || format == MediaFormat.WEBM -> 2
+        c.startsWith("av01") || c.startsWith("av1") -> 1
+        format == MediaFormat.MPEG_4 -> 2
+        else -> 0
+    }
+}
+
 /**
- * For each target height (default 360/720/1080) picks one adaptive video-only stream:
- * an exact height match if there is one, otherwise the closest lower height. Within a
- * height, MP4 (AVC, hardware-decoded everywhere) beats WebM, then higher fps wins.
- * Result is de-duplicated by actual height and sorted ascending.
+ * For each target height (default 360/720/1080/1440/2160) picks one adaptive video-only stream:
+ * an exact height match if there is one, otherwise the closest lower height. Within a height,
+ * hardware-friendly codecs (AVC, then VP9 for 2K/4K, then AV1) beat software-heavy ones,
+ * then higher fps wins. Result is de-duplicated by actual height and sorted ascending.
  */
 internal fun selectVideoQualities(
     streams: List<VideoStream>,
@@ -171,7 +188,7 @@ internal fun selectVideoQualities(
         .map { it.toCandidate() }
         .filter { it.height > 0 }
 
-    val order = compareByDescending<Candidate> { it.stream.format == MediaFormat.MPEG_4 }
+    val order = compareByDescending<Candidate> { it.stream.codecRank() }
         .thenByDescending { it.fps }
 
     val chosen = LinkedHashMap<Int, Candidate>()

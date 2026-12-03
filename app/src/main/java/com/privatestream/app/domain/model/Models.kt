@@ -81,7 +81,7 @@ data class StreamDetails(
     val thumbnailUrl: String?,
     /** Highest-bitrate audio-only stream (original language track preferred). */
     val audio: AudioStreamOption?,
-    /** Adaptive video-only streams for the 360p / 720p / 1080p tiers, ascending by height. */
+    /** Adaptive video-only streams for the 360p / 720p / 1080p / 1440p / 2160p (4K) tiers, ascending by height. */
     val videoOptions: List<VideoStreamOption>,
     /** Muxed (audio+video) progressive streams: fallback when no adaptive pair is usable. */
     val muxedOptions: List<VideoStreamOption>,

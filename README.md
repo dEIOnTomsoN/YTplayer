@@ -16,9 +16,9 @@ An ad-free, local-first Android video streaming client built with Kotlin, Jetpac
 ## Features
 
 - **Home & Instant Search:** Category/trending home feed with pull-to-refresh, expanding search bar with live suggestions, paginated video & channel search results, and local search history chips.
-- **Smooth Adaptive Playback:** Merges adaptive video-only (`360p` / `720p` / `1080p`) and highest-bitrate audio-only streams via `MergingMediaSource`, with HLS fallback for live streams and automatic recovery for expired URLs.
+- **Smooth Adaptive Playback:** Merges adaptive video-only (`360p` / `720p` / `1080p` / `1440p` / `4K 2160p`) and highest-bitrate audio-only streams via `MergingMediaSource`, with HLS fallback for live streams and automatic recovery for expired URLs.
 - **Background Audio & Lock-Screen Controls:** `PlaybackService` (`MediaSessionService`) hosts a singleton `ExoPlayer` with audio focus handling, fast-start buffering (`DefaultLoadControl`), and disables the video track while backgrounded to save data and battery.
-- **YouTube-Style Gestures & Mini-Player:** Draggable `VideoPlayerSheet` docks above the bottom navigation bar; supports double-tap `-10s` / `+10s` seek with visual feedback, single-tap overlay toggle, landscape fullscreen mode, and mid-playback resolution (`360p` / `720p` / `1080p`) and speed (`1x`, `1.25x`, `1.5x`, `2x`) switching while preserving playback position.
+- **YouTube-Style Gestures & Mini-Player:** Draggable `VideoPlayerSheet` docks above the bottom navigation bar; supports double-tap `-10s` / `+10s` seek with visual feedback, single-tap overlay toggle, landscape fullscreen mode, and mid-playback resolution (`360p`–`4K`) and speed (`1x`, `1.25x`, `1.5x`, `2x`) switching while preserving playback position.
 - **Local-Only Personalization:**
   - Local subscriptions feed with channel filter chips
   - Offline subscription import from Google Takeout (`subscriptions.csv` / `subscriptions.json`) or NewPipe export JSON
