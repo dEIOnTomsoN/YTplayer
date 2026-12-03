@@ -209,7 +209,7 @@ fun VideoPlayerSheet(
                             val contentH = (maxH - statusTop - videoH).coerceAtLeast(0)
                             val videoBottom = (statusTop * e).roundToInt() + lerpInt(miniH, videoH, e)
                             val placeable = measurable.measure(Constraints.fixed(c.maxWidth, contentH))
-                            layout(c.maxWidth, contentH) { placeable.place(0, videoBottom) }
+                            layout(c.maxWidth, videoBottom + contentH) { placeable.place(0, videoBottom) }
                         }
                         .graphicsLayer { alpha = ((expansion.value - 0.5f) * 2f).coerceIn(0f, 1f) }
                 ) {

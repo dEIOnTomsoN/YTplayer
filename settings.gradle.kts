@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PrivateStream"
+rootProject.name = "YTplayer"
 include(":app")

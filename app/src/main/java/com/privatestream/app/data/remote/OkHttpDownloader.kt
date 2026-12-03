@@ -54,7 +54,7 @@ class OkHttpDownloader @Inject constructor(
                 response.code,
                 response.message,
                 response.headers.toMultimap(),
-                response.body.string(),
+                response.body?.string().orEmpty(),
                 response.request.url.toString()
             )
         }

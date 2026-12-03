@@ -41,7 +41,7 @@ fun HomeScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             TopAppBar(
-                title = { Text("PrivateStream", fontWeight = FontWeight.Bold) },
+                title = { Text("YTplayer", fontWeight = FontWeight.Bold) },
                 actions = {
                     // Tapping opens the search screen, which expands into the instant search bar.
                     IconButton(onClick = onSearchClick) {

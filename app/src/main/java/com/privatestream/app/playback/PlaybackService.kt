@@ -142,6 +142,7 @@ class PlaybackService : MediaSessionService() {
         }
         mediaSession = null
         mainScope.cancel()
+        ioScope.cancel()
         super.onDestroy()
     }
 
