@@ -51,4 +51,4 @@ An ad-free, local-first Android video streaming client built with Kotlin, Jetpac
   # macOS / Linux
   ./gradlew assembleDebug
   ```
-- Output APK: `app/build/outputs/apk/debug/app-debug.apk`
+- Output APK: `app/build/outputs/apk/debug/YTplayer.apk`

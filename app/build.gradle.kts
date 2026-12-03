@@ -51,6 +51,19 @@ android {
         compose = true
     }
 
+    applicationVariants.all {
+        val variant = this
+        outputs
+            .map { it as com.android.build.gradle.internal.api.BaseVariantOutputImpl }
+            .forEach { output ->
+                output.outputFileName = if (variant.buildType.name == "debug") {
+                    "YTplayer.apk"
+                } else {
+                    "YTplayer-${variant.buildType.name}.apk"
+                }
+            }
+    }
+
     packaging {
         resources {
             excludes += setOf(
